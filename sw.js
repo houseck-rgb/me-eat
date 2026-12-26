@@ -1,0 +1,4 @@
+const CACHE="meal-v1";const A=["./","./index.html","./manifest.json","./icon-192.png","./icon-512.png","./icon-512-maskable.png","./apple-touch-icon.png"];
+self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(A).catch(()=>{})))});
+self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.map(x=>x!==CACHE&&caches.delete(x)))).then(()=>self.clients.claim()))});
+self.addEventListener("fetch",e=>{if(e.request.method!=="GET")return;e.respondWith(fetch(e.request).then(r=>{try{var cp=r.clone();caches.open(CACHE).then(c=>c.put(e.request,cp))}catch(x){}return r}).catch(()=>caches.match(e.request).then(m=>m||caches.match("./index.html"))))});
